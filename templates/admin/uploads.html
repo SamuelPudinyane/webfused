@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Files - Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-dashboard">
+    <!-- Navigation Header -->
+    <header class="admin-header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>Admin Panel</span>
+            </div>
+            <nav class="main-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="{{ url_for('admin_uploads') }}" class="nav-item active">
+                    <i class="fas fa-file-csv"></i>
+                    CSV Files
+                </a>
+            </nav>
+        </div>
+        
+        <div class="header-right">
+            <div class="admin-info">
+                <span class="welcome-text">Welcome, {{ session.admin_name }}</span>
+                <div class="admin-dropdown">
+                    <button class="admin-menu-btn">
+                        <i class="fas fa-user-circle"></i>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user-cog"></i>
+                            Profile Settings
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('admin_logout') }}" class="dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <h1>
+                        <i class="fas fa-file-csv"></i>
+                        CSV Files
+                    </h1>
+                    <p>Manage and view all uploaded CSV files</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="document.getElementById('bulkUpload').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        Upload Files
+                    </button>
+                    <input type="file" id="bulkUpload" accept=".csv,.txt" multiple style="display: none;" onchange="handleBulkUpload(this.files)">
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                <i class="fas {% if category == 'error' %}fa-exclamation-circle{% elif category == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                                <span>{{ message }}</span>
+                                <button class="close-flash" onclick="this.parentElement.remove()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Filters and Search -->
+            <div class="table-controls">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search files..." onkeyup="filterTable()">
+                    <i class="fas fa-search"></i>
+                </div>
+                
+                <div class="filter-controls">
+                    <select id="statusFilter" onchange="filterTable()">
+                        <option value="">All Status</option>
+                        <option value="completed">Processed</option>
+                        <option value="uploaded">Pending</option>
+                        <option value="error">Error</option>
+                    </select>
+                    
+                    <select id="sortBy" onchange="sortTable()">
+                        <option value="date_desc">Newest First</option>
+                        <option value="date_asc">Oldest First</option>
+                        <option value="name_asc">Name A-Z</option>
+                        <option value="name_desc">Name Z-A</option>
+                        <option value="size_desc">Largest First</option>
+                        <option value="size_asc">Smallest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Files Table -->
+            <div class="table-container">
+                <table class="uploads-table" id="uploadsTable">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                            </th>
+                            <th>File Name</th>
+                            <th>Size</th>
+                            <th>Upload Date</th>
+                            <th>Status</th>
+                            <th>Rows/Columns</th>
+                            <th>Uploaded By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if uploads.items %}
+                            {% for upload in uploads.items %}
+                                <tr class="upload-row" data-status="{{ upload.status }}" data-name="{{ upload.original_filename.lower() }}">
+                                    <td>
+                                        <input type="checkbox" class="row-select" value="{{ upload.id }}">
+                                    </td>
+                                    <td>
+                                        <div class="file-info">
+                                            <i class="fas fa-file-csv {% if upload.status == 'completed' %}text-success{% elif upload.status == 'error' %}text-error{% else %}text-warning{% endif %}"></i>
+                                            <div class="file-details">
+                                                <div class="file-name">{{ upload.original_filename }}</div>
+                                                <div class="file-id">ID: {{ upload.id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="file-size">{{ upload.file_size_mb }} MB</span>
+                                    </td>
+                                    <td>
+                                        <div class="date-info">
+                                            <div class="date">{{ upload.upload_date.strftime('%b %d, %Y') }}</div>
+                                            <div class="time">{{ upload.upload_date.strftime('%I:%M %p') }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if upload.status == 'completed' %}
+                                            <span class="status-badge success">
+                                                <i class="fas fa-check-circle"></i>
+                                                Processed
+                                            </span>
+                                        {% elif upload.status == 'error' %}
+                                            <span class="status-badge error">
+                                                <i class="fas fa-exclamation-circle"></i>
+                                                Error
+                                            </span>
+                                        {% else %}
+                                            <span class="status-badge pending">
+                                                <i class="fas fa-clock"></i>
+                                                Pending
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if upload.processed %}
+                                            <div class="data-info">
+                                                <div class="rows">{{ "{:,}".format(upload.row_count) }} rows</div>
+                                                <div class="cols">{{ upload.column_count }} columns</div>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="uploader">{{ upload.uploaded_by_name }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-outline" onclick="viewUpload({{ upload.id }})" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline" onclick="downloadUpload({{ upload.id }})" title="Download">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="confirmDelete({{ upload.id }}, '{{ upload.original_filename }}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr class="empty-row">
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox"></i>
+                                        <h4>No CSV files found</h4>
+                                        <p>Upload your first CSV file to get started</p>
+                                        <button class="btn btn-primary" onclick="document.getElementById('bulkUpload').click()">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            Upload Files
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if uploads.pages > 1 %}
+                <div class="pagination-container">
+                    <div class="pagination-info">
+                        Showing {{ uploads.per_page * (uploads.page - 1) + 1 }} to 
+                        {{ uploads.per_page * uploads.page if uploads.page < uploads.pages else uploads.total }} 
+                        of {{ uploads.total }} files
+                    </div>
+                    
+                    <div class="pagination">
+                        {% if uploads.has_prev %}
+                            <a href="{{ url_for('admin_uploads', page=uploads.prev_num) }}" class="page-btn">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% endif %}
+                        
+                        {% for page_num in uploads.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != uploads.page %}
+                                    <a href="{{ url_for('admin_uploads', page=page_num) }}" class="page-btn">{{ page_num }}</a>
+                                {% else %}
+                                    <span class="page-btn active">{{ page_num }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="page-btn disabled">...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if uploads.has_next %}
+                            <a href="{{ url_for('admin_uploads', page=uploads.next_num) }}" class="page-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions" id="bulkActions" style="display: none;">
+                <div class="bulk-info">
+                    <span id="selectedCount">0</span> files selected
+                </div>
+                <div class="bulk-buttons">
+                    <button class="btn btn-danger" onclick="confirmBulkDelete()">
+                        <i class="fas fa-trash"></i>
+                        Delete Selected
+                    </button>
+                    <button class="btn btn-outline" onclick="clearSelection()">
+                        <i class="fas fa-times"></i>
+                        Clear Selection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="modal-close" onclick="closeModal('deleteModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteFileName"></strong>?</p>
+                <p class="text-muted">This action cannot be undone and will delete all associated data.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i>
+                        Delete File
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script>
+        // Global functions
+        function viewUpload(uploadId) {
+            window.location.href = `/admin/upload/${uploadId}`;
+        }
+
+        function downloadUpload(uploadId) {
+            window.location.href = `/admin/upload/${uploadId}/download`;
+        }
+
+        function confirmDelete(uploadId, fileName) {
+            document.getElementById('deleteFileName').textContent = fileName;
+            document.getElementById('deleteForm').action = `/admin/upload/${uploadId}/delete`;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Table filtering and sorting
+        function filterTable() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('.upload-row');
+
+            rows.forEach(row => {
+                const fileName = row.dataset.name;
+                const status = row.dataset.status;
+                
+                const matchesSearch = fileName.includes(searchTerm);
+                const matchesStatus = !statusFilter || status === statusFilter;
+                
+                row.style.display = (matchesSearch && matchesStatus) ? 'table-row' : 'none';
+            });
+        }
+
+        // Selection handling
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.row-select');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+            });
+            
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            const selected = document.querySelectorAll('.row-select:checked');
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            if (selected.length > 0) {
+                bulkActions.style.display = 'flex';
+                selectedCount.textContent = selected.length;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.row-select').forEach(cb => cb.checked = false);
+            document.getElementById('selectAll').checked = false;
+            updateBulkActions();
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Selection change listeners
+            document.querySelectorAll('.row-select').forEach(checkbox => {
+                checkbox.addEventListener('change', updateBulkActions);
+            });
+
+            // Auto-hide flash messages
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        message.remove();
+                    }, 300);
+                }, 5000);
+            });
+
+            // Admin dropdown toggle
+            const adminMenuBtn = document.querySelector('.admin-menu-btn');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            if (adminMenuBtn && dropdownMenu) {
+                adminMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+                
+                document.addEventListener('click', function() {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+
+            // Modal click outside to close
+            window.addEventListener('click', function(event) {
+                const modal = document.getElementById('deleteModal');
+                if (event.target === modal) {
+                    closeModal('deleteModal');
+                }
+            });
+        });
+
+        // Bulk upload handler
+        function handleBulkUpload(files) {
+            // This would be implemented similar to the dashboard upload
+            console.log('Bulk upload:', files);
+        }
+    </script>
+</body>
+</html>

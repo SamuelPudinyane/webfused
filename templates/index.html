@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eliyahu Frost - Life Coach & Trainer</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <i class="fas fa-mountain nav-icon"></i>
+        </div>
+        <ul class="nav-menu">
+          <li class="nav-item"><a href="{{url_for('home')}}" class="nav-link">HOME</a></li>
+          <li class="nav-item"><a href="#" class="nav-link">SERVICES</a></li>
+          <li class="nav-item"><a href="#" class="nav-link">ABOUT</a></li>
+          {% if user_logged_in %}
+            <li class="nav-item"><a href="{{url_for('user_dashboard')}}" class="nav-link">DASHBOARD</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" id="logoutBtn" onclick="handleLogout()">LOGOUT</a></li>
+          {% else %}
+            <li class="nav-item"><a href="{{url_for('login')}}" class="nav-link">LOGIN</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Content Container -->
+      <div class="content-wrapper">
+        <div class="left-content">
+          {% if user_logged_in %}
+          <div class="welcome-message" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; color: white;">
+            <h3 style="margin: 0; font-size: 1.2rem;">Welcome back, {{ user_name }}!</h3>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Ready to continue your transformation journey?</p>
+          </div>
+          {% endif %}
+          <h1 class="main-title">
+            BREAK THROUGH<br />
+            YOUR LIMITATIONS!
+          </h1>
+          <p class="main-description">
+            I help from working men build strength, lose/gain<br />
+            weight, and help guide them to a life with more success.
+          </p>
+          {% if user_logged_in %}
+            <a href="{{url_for('user_dashboard')}}" class="cta-button">Go to Dashboard</a>
+          {% else %}
+            <button class="cta-button">Book a Free Call</button>
+          {% endif %}
+        </div>
+
+        <div class="right-content">
+          <div class="trainer-section">
+            <img
+              src="{{ url_for('static', filename='images/23d3d838febbc4e158c43239812b0734183aac32.png') }}"
+              alt="Eliyahu Frost"
+              class="trainer-image"
+            />
+            <div class="trainer-badge">
+              <h3>Eliyahu Frost</h3>
+              <p>CERTIFIED TRAINER AND LIFE COACH</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main class="second-main">
+      <div class="services-container">
+        <h2 class="services-title">
+          Ready to see <span class="highlight">transformation?</span>
+        </h2>
+        <div class="services-grid">
+            <!-- Fitness Training Card -->
+            <div class="service-main-card">
+                <div class="service-card">
+                    <div class="service-image">
+                        <img src="{{ url_for('static', filename='images/1fb30f1e9afa6dadf37069a59f01e923942ffb0a.png') }}" alt="Fitness Training" />
+                    </div>
+                    <button class="service-btn">LEARN MORE</button>
+                </div>
+                <div class="service-content">
+                    <h3 class="service-category">FITNESS TRAINING</h3>
+                    <p class="service-description">Build muscle, lose weight, get stronger.</p>
+                </div>
+            </div>
+
+            <!-- Nutrition Coaching Card -->
+            <div class="service-main-card">
+                <div class="service-card">
+                    <div class="service-image">
+                        <img src="{{ url_for('static', filename='images/183ba0fa1a158776985120219f4ce589c0cabbe3.png') }}" alt="Nutrition Coaching" />
+                    </div>
+                    <button class="service-btn">LEARN MORE</button>
+                </div>
+                <div class="service-content">
+                    <h3 class="service-category">NUTRITION COACHING</h3>
+                    <p class="service-description">Simple meal plans that work with your life.</p>
+                </div>
+            </div>
+
+            <!-- Mindset Work Card -->
+            <div class="service-main-card">
+                <div class="service-card">
+                    <div class="service-image">
+                        <img src="{{ url_for('static', filename='images/e7636df9ce4e3601d526753d02d2caeec279b2e8.png') }}" alt="Mindset Work" />
+                    </div>
+                    <button class="service-btn">LEARN MORE</button>
+                </div>
+                <div class="service-content">
+                    <h3 class="service-category">MINDSET WORK</h3>
+                    <p class="service-description">Stay consistent. Break through what's stopping you.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sessions-info">
+          <p class="sessions-text">
+            <em
+              >SESSIONS ARE 60 MINUTES. IN-PERSON (TELZ-STONE/JERUSALEM), ZOOM,
+              OR OUTDOORS.</em
+            >
+          </p>
+        </div>
+      </div>
+    </main>
+    <main class="third-main">
+      <div class="why-with-me-container">
+        <div class="why-section">
+          <h2 class="why-title">
+            WHY<br />
+            <span class="with-me-text">WITH ME</span>
+          </h2>
+          
+          <div class="testimonial-card">
+            <div class="testimonial-content">
+              <div class="testimonial-header">
+                <span class="name">I'm Eli Frost</span>
+              </div>
+              <p class="testimonial-text">
+                Certified trainer and life coach. I've worked with overweight men, yeshiva guys, stroke victims, and fathers who thought they had no time.
+              </p>
+              <p class="testimonial-text">
+                I help Jewish men rebuild their bodies as an act of avodah.
+              </p>
+              <p class="testimonial-text">
+                Because taking care of yourself isn't bittul zman—it's a mitzvah.
+              </p>
+            </div>
+            <div class="down-arrows">
+              <i class="fas fa-chevron-down arrow-icon"></i>
+              <i class="fas fa-chevron-down arrow-icon"></i>
+              <i class="fas fa-chevron-down arrow-icon"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="profile-section">
+          <div class="hi-bubble">
+            <span class="hi-text">HI!</span>
+          </div>
+          <div class="profile-image-container">
+            <img
+              src="{{ url_for('static', filename='images/ff444196b72438ec2a618730b4ebea31880497f7.png') }}"
+              alt="Eli Frost Profile"
+              class="profile-image"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main class="fourth-main">
+        <div class="clients-container">
+            <h2 class="clients-title">Clients</h2>
+            
+            <div class="testimonials-wrapper">
+                <!-- Navigation Arrow Left -->
+                <button class="nav-arrow nav-arrow-left">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                
+                <!-- Testimonial Cards Container -->
+                <div class="testimonials-container">
+                    <!-- First Testimonial -->
+                    <div class="clients-testimonials">
+                        <div class="testimonial-bubble">
+                            <div class="quote-marks">
+                                <i class="fas fa-quote-left quote-left"></i>
+                            </div>
+                            <p class="testimonial-quote">
+                                ELI HELPED ME LOSE 50 POUNDS IN 4 MONTHS. I FEEL STRONGER THAN EVER!
+                            </p>
+                            <div class="speech-tail left-tail"></div>
+                        </div>
+                        <div class="client-info left-client">
+                            <h3 class="client-name">MOTTY S.</h3>
+                            <p class="client-location">LAKEWOOD</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Second Testimonial -->
+                    <div class="clients-testimonials">
+                        <div class="testimonial-bubble">
+                            <div class="quote-marks">
+                                <i class="fas fa-quote-right quote-right"></i>
+                            </div>
+                            <p class="testimonial-quote">
+                                I THOUGHT GYM WAS BITTUL TORAH. ELI SHOWED ME I'M SHARPER IN LEARNING WHEN MY BODY IS STRONG.
+                            </p>
+                            <div class="speech-tail right-tail"></div>
+                        </div>
+                        <div class="client-info right-client">
+                            <h3 class="client-name">YAAKOV L.</h3>
+                            <p class="client-location">JERUSALEM</p>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <!-- Navigation Arrow Right -->
+                <button class="nav-arrow nav-arrow-right">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <main class="fifth-main">
+        <div class="pricing-container">
+            <h2 class="pricing-title">Pricing</h2>
+            
+            <div class="pricing-cards">
+                <!-- Silver Plan -->
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">SILVER PLAN</h3>
+                        <div class="plan-price">1,400 ₪/MONTH</div>
+                    </div>
+                    <div class="plan-features">
+                        <ul class="features-list">
+                            <li>4 SESSIONS PER MONTH (SAVE 200 ₪)</li>
+                            <li>FOR STEADY PROGRESS WITH ACCOUNTABILITY. YOU'LL GET:</li>
+                            <li>4 PERSONALIZED TRAINING SESSIONS</li>
+                            <li>BASIC WORKOUT GUIDANCE</li>
+                            <li>CHECK-INS TO KEEP YOU ON TRACK</li>
+                            <li><strong>BEST FOR: MEN WHO WANT CONSISTENT PROGRESS WITHOUT OVERWHELMING THEIR SCHEDULE.</strong></li>
+                        </ul>
+                    </div>
+                    <button class="plan-button">Book a Free Call</button>
+                </div>
+
+                <!-- Gold Plan -->
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">GOLD PLAN</h3>
+                        <div class="plan-price">2,400 ₪/MONTH</div>
+                    </div>
+                    <div class="plan-features">
+                        <ul class="features-list">
+                            <li>8 SESSIONS PER MONTH (SAVE 800 ₪)</li>
+                            <li>EVERYTHING IN SILVER, PLUS:</li>
+                            <li>FULL NUTRITION COACHING AND MEAL PLANNING</li>
+                            <li>WHATSAPP SUPPORT BETWEEN SESSIONS</li>
+                            <li>PERSONALIZED HOME OR OUTDOOR WORKOUT PLANS</li>
+                            <li>MINDSET COACHING TO BUILD DISCIPLINE</li>
+                            <li><strong>BEST FOR: MEN SERIOUS ABOUT TRANSFORMATION WHO NEED STRUCTURE AND SUPPORT.</strong></li>
+                        </ul>
+                    </div>
+                    <button class="plan-button">Book a Free Call</button>
+                </div>
+
+                <!-- Platinum Plan -->
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">PLATINUM PLAN</h3>
+                        <div class="plan-price">3,000 ₪/MONTH</div>
+                    </div>
+                    <div class="plan-features">
+                        <ul class="features-list">
+                            <li>12 SESSIONS PER MONTH (SAVE 1,800 ₪)</li>
+                            <li>EVERYTHING IN GOLD, PLUS:</li>
+                            <li>COMPLETE HABIT-BUILDING SYSTEM</li>
+                            <li>WEEKLY EMOTIONAL AND SPIRITUAL CHECK-INS</li>
+                            <li>MUSIC-BASED MINDFULNESS TOOLS</li>
+                            <li>FULL ACCESS AND PRIORITY SUPPORT</li>
+                            <li><strong>BEST FOR: MEN READY TO REBUILD THEIR BODY, MIND, AND DAILY ROUTINE COMPLETELY.</strong></li>
+                        </ul>
+                    </div>
+                    <button class="plan-button">Book a Free Call</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main class="sixth-main">
+        <div class="cta-container">
+            <div class="cta-content">
+                <div class="cta-text-section">
+                    <h2 class="cta-title">Book a free 15-minute call.</h2>
+                    <button class="cta-schedule-btn">Schedule now</button>
+                    <div class="cta-credentials">
+                        <p class="credentials-title">CERTIFIED PERSONAL TRAINER & LIFE COACH</p>
+                        <div class="contact-methods">
+                            <span class="contact-method">[WHATSAPP]</span>
+                            <span class="contact-separator">|</span>
+                            <span class="contact-method">[EMAIL]</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cta-image-section">
+                    <img
+                        src="{{ url_for('static', filename='images/23d3d838febbc4e158c43239812b0734183aac32.png') }}"
+                        alt="Eliyahu Frost"
+                        class="cta-trainer-image"
+                    />
+                </div>
+            </div>
+            
+            <!-- Decorative circles -->
+            <div class="decorative-circles">
+                <div class="circle circle-1"></div>
+                <div class="circle circle-2"></div>
+                <div class="circle circle-3"></div>
+                <div class="circle circle-4"></div>
+                <div class="circle circle-5"></div>
+            </div>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Coaching Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-dashboard">
+    <!-- Navigation Header -->
+    <header class="admin-header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>Admin Panel</span>
+            </div>
+            <nav class="main-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="{{ url_for('admin_uploads') }}" class="nav-item">
+                    <i class="fas fa-file-csv"></i>
+                    CSV Files
+                </a>
+            </nav>
+        </div>
+        
+        <div class="header-right">
+            <div class="admin-info">
+                <span class="welcome-text">Welcome, {{ session.admin_name }}</span>
+                <div class="admin-dropdown">
+                    <button class="admin-menu-btn">
+                        <i class="fas fa-user-circle"></i>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user-cog"></i>
+                            Profile Settings
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('admin_logout') }}" class="dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </h1>
+                <p>Monitor your coaching platform and manage CSV data</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                <i class="fas {% if category == 'error' %}fa-exclamation-circle{% elif category == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                                <span>{{ message }}</span>
+                                <button class="close-flash" onclick="this.parentElement.remove()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-csv"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.total_uploads }}</div>
+                        <div class="stat-label">Total Uploads</div>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ "{:,}".format(stats.total_rows) }}</div>
+                        <div class="stat-label">Total Rows</div>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.processed_files }}</div>
+                        <div class="stat-label">Processed Files</div>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.pending_files }}</div>
+                        <div class="stat-label">Pending Files</div>
+                    </div>
+                    <div class="stat-trend {% if stats.pending_files > 0 %}warning{% else %}neutral{% endif %}">
+                        <i class="fas fa-minus"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- CSV Upload Section -->
+                <div class="dashboard-card upload-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Upload CSV Files
+                        </h3>
+                        <p>Upload and process CSV files for data analysis</p>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon">
+                                <i class="fas fa-file-csv"></i>
+                            </div>
+                            <h4>Drop CSV files here</h4>
+                            <p>or click to browse files</p>
+                            <button class="browse-btn" onclick="document.getElementById('csvFile').click()">
+                                <i class="fas fa-folder-open"></i>
+                                Browse Files
+                            </button>
+                            <input type="file" 
+                                   id="csvFile" 
+                                   accept=".csv,.txt" 
+                                   multiple 
+                                   style="display: none;"
+                                   onchange="handleFileSelect(this.files)">
+                        </div>
+                        
+                        <div class="upload-info">
+                            <div class="info-item">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Supported formats: CSV, TXT</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-weight-hanging"></i>
+                                <span>Maximum size: 50MB per file</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div class="upload-progress" id="uploadProgress" style="display: none;">
+                        <div class="progress-header">
+                            <span class="progress-title">Uploading files...</span>
+                            <span class="progress-percentage">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="progress-status"></div>
+                    </div>
+                </div>
+
+                <!-- Recent Uploads -->
+                <div class="dashboard-card recent-uploads-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-history"></i>
+                            Recent Uploads
+                        </h3>
+                        <a href="{{ url_for('admin_uploads') }}" class="view-all">
+                            View All
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="uploads-list">
+                        {% if recent_uploads %}
+                            {% for upload in recent_uploads %}
+                                <div class="upload-item" onclick="viewUpload({{ upload.id }})">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-file-csv {% if upload.processed %}text-success{% else %}text-warning{% endif %}"></i>
+                                    </div>
+                                    <div class="upload-info">
+                                        <div class="upload-name">{{ upload.original_filename }}</div>
+                                        <div class="upload-meta">
+                                            <span class="upload-size">{{ upload.file_size_mb }} MB</span>
+                                            <span class="upload-date">{{ upload.upload_date.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="upload-status">
+                                        {% if upload.processed %}
+                                            <span class="status-badge success">
+                                                <i class="fas fa-check"></i>
+                                                Processed
+                                            </span>
+                                        {% else %}
+                                            <span class="status-badge pending">
+                                                <i class="fas fa-clock"></i>
+                                                Processing
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h4>No uploads yet</h4>
+                                <p>Start by uploading your first CSV file</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h3>
+                <div class="actions-grid">
+                    <a href="{{ url_for('admin_uploads') }}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>View All Files</h4>
+                            <p>Browse all uploaded CSV files</p>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="action-card" onclick="document.getElementById('csvFile').click(); return false;">
+                        <div class="action-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>Upload New File</h4>
+                            <p>Add a new CSV file to the system</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{{ url_for('home') }}" class="action-card">
+                        <div class="action-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="action-content">
+                            <h4>View Website</h4>
+                            <p>Go to the main coaching website</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script>
+        // View upload details
+        function viewUpload(uploadId) {
+            window.location.href = `/admin/upload/${uploadId}`;
+        }
+
+        // Auto-hide flash messages
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        message.remove();
+                    }, 300);
+                }, 5000);
+            });
+
+            // Admin dropdown toggle
+            const adminMenuBtn = document.querySelector('.admin-menu-btn');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+            
+            adminMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function() {
+                dropdownMenu.classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>

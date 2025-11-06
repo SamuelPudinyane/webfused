@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Coaching Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .user-dashboard {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6b46c1 0%, #553c9a 100%);
+            padding: 2rem 0;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-section h1 {
+            color: #1e293b;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6b46c1, #553c9a);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #553c9a, #6b46c1);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(107, 70, 193, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #6b46c1;
+            border: 2px solid #6b46c1;
+        }
+
+        .btn-outline:hover {
+            background: #6b46c1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #c4a679, #b49669);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            margin-right: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .card-content p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            color: #64748b;
+        }
+
+        .feature-list li i {
+            color: #10b981;
+            margin-right: 0.75rem;
+            width: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .user-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .dashboard-container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="user-dashboard">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="welcome-section">
+                <h1>Welcome, {{ user.first_name }}!</h1>
+                <p>Ready to accelerate your personal and professional growth?</p>
+            </div>
+            <div class="user-actions">
+                <a href="{{ url_for('home') }}" class="btn btn-primary">
+                    <i class="fas fa-home"></i>
+                    Explore Coaching
+                </a>
+                <a href="{{ url_for('logout_user') }}" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Welcome Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="card-title">Your Profile</div>
+                </div>
+                <div class="card-content">
+                    <p><strong>Name:</strong> {{ user.full_name }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    {% if user.phone %}
+                    <p><strong>Phone:</strong> {{ user.phone }}</p>
+                    {% endif %}
+                    <p><strong>Member since:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+
+            <!-- Coaching Services -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="card-title">Available Services</div>
+                </div>
+                <div class="card-content">
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Personal Development Coaching</li>
+                        <li><i class="fas fa-check"></i> Career Transition Support</li>
+                        <li><i class="fas fa-check"></i> Leadership Training</li>
+                        <li><i class="fas fa-check"></i> Goal Setting & Achievement</li>
+                        <li><i class="fas fa-check"></i> Work-Life Balance</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Get Started -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="card-title">Get Started</div>
+                </div>
+                <div class="card-content">
+                    <p>Ready to begin your transformation journey? Let's connect and discuss your goals.</p>
+                    <a href="{{ url_for('home') }}#contact" class="btn btn-primary" style="margin-top: 1rem;">
+                        <i class="fas fa-calendar-check"></i>
+                        Schedule Consultation
+                    </a>
+                </div>
+            </div>
+
+            <!-- Success Stories -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="card-title">Success Stories</div>
+                </div>
+                <div class="card-content">
+                    <p>Join hundreds of individuals who have transformed their lives through our coaching programs.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-star"></i> 95% client satisfaction rate</li>
+                        <li><i class="fas fa-star"></i> Average 40% goal achievement improvement</li>
+                        <li><i class="fas fa-star"></i> 500+ successful transformations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-hide any flash messages
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any dashboard-specific JavaScript here
+            console.log('User dashboard loaded for {{ user.first_name }}');
+        });
+    </script>
+</body>
+</html>
